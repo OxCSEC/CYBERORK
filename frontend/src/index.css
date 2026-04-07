@@ -1,0 +1,28 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #e6edf7;
+  background:
+    radial-gradient(circle at top left, rgba(88, 166, 255, 0.14), transparent 24%),
+    radial-gradient(circle at 85% 15%, rgba(55, 197, 243, 0.09), transparent 20%),
+    linear-gradient(180deg, #0b1220 0%, #09101c 100%);
+  font-family: "Manrope", ui-sans-serif, system-ui;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  color: #e6edf7;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(145, 160, 184, 0.06) 1px, transparent 0);
+  background-size: 32px 32px;
+}
+
+#root {
+  min-height: 100vh;
+}

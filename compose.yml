@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cyberork-postgres
+    environment:
+      POSTGRES_DB: cyberork
+      POSTGRES_USER: cyberork
+      POSTGRES_PASSWORD: cyberork
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: cyberork-backend
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cyberork
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      SPRING_DATASOURCE_USERNAME: cyberork
+      SPRING_DATASOURCE_PASSWORD: cyberork
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_H2_CONSOLE_ENABLED: "false"
+      GITLAB_BASE_URL: ${GITLAB_BASE_URL:-https://gitlab.example.com/api/v4}
+      GITLAB_TOKEN: ${GITLAB_TOKEN:-change-me}
+      DOCKER_HOST: unix:///var/run/docker.sock
+      SCANNER_WORKSPACE_ROOT: /tmp/cyberork/workspaces
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./runtime/workspaces:/tmp/cyberork/workspaces
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: cyberork-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  postgres-data:
