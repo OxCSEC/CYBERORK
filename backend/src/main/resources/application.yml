@@ -2,13 +2,18 @@ spring:
   application:
     name: security-orchestration
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:cyberork;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:./data/cyberork;AUTO_SERVER=TRUE}
     driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.h2.Driver}
     username: ${SPRING_DATASOURCE_USERNAME:sa}
     password: ${SPRING_DATASOURCE_PASSWORD:}
+  flyway:
+    enabled: ${SPRING_FLYWAY_ENABLED:true}
+    locations: classpath:db/migration
+    baseline-on-migrate: ${SPRING_FLYWAY_BASELINE_ON_MIGRATE:true}
+    baseline-version: ${SPRING_FLYWAY_BASELINE_VERSION:3}
   jpa:
     hibernate:
-      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+      ddl-auto: validate
     properties:
       hibernate:
         format_sql: true
@@ -24,6 +29,14 @@ app:
   scanner:
     docker-host: ${DOCKER_HOST:unix:///var/run/docker.sock}
     workspace-root: ${SCANNER_WORKSPACE_ROOT:/tmp/cyberork/workspaces}
+    artifact-root: ${SCANNER_ARTIFACT_ROOT:/tmp/cyberork/artifacts}
+    cache-root: ${SCANNER_CACHE_ROOT:/tmp/cyberork/cache}
+    tmp-root: ${SCANNER_TMP_ROOT:/tmp/cyberork/tmp}
+    trivy-cache-root: ${SCANNER_TRIVY_CACHE_ROOT:/tmp/cyberork/cache/trivy}
+    semgrep-cache-root: ${SCANNER_SEMGREP_CACHE_ROOT:/tmp/cyberork/cache/semgrep}
+  crypto:
+    password: ${APP_CRYPTO_PASSWORD:change-me}
+    salt: ${APP_CRYPTO_SALT:deadbeefcafebabe}
 
 logging:
   level:

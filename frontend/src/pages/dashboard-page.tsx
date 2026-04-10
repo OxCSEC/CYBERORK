@@ -1,8 +1,53 @@
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { activityFeed, dashboardStats, riskBoard } from "@/lib/mock-data";
+import { DashboardSummary, getDashboardSummary } from "@/lib/api";
+import { activityFeed, riskBoard } from "@/lib/mock-data";
 
 export function DashboardPage() {
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadSummary() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        setSummary(await getDashboardSummary());
+      } catch (loadError) {
+        setError(loadError instanceof Error ? loadError.message : "Dashboard summary could not be loaded.");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    void loadSummary();
+  }, []);
+
+  const dashboardStats = [
+    {
+      title: "Application Inventory",
+      value: isLoading || !summary ? "..." : String(summary.totalAssets),
+      change: "Repositories synchronized into inventory",
+    },
+    {
+      title: "Total Scans",
+      value: isLoading || !summary ? "..." : String(summary.totalScans),
+      change: "All persisted scanner executions",
+    },
+    {
+      title: "Running Scans",
+      value: isLoading || !summary ? "..." : String(summary.runningScans),
+      change: "Jobs currently in progress",
+    },
+    {
+      title: "Failed Scans",
+      value: isLoading || !summary ? "..." : String(summary.failedScans),
+      change: "Executions needing attention",
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -14,6 +59,8 @@ export function DashboardPage() {
           </Card>
         ))}
       </section>
+
+      {error ? <div className="rounded-[12px] border border-[#4a2830] bg-[#23151b] px-4 py-3 text-sm text-danger">{error}</div> : null}
 
       <section className="grid gap-6">
         <Card>

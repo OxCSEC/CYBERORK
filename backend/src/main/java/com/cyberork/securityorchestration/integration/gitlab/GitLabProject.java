@@ -4,8 +4,12 @@ public record GitLabProject(
     Long id,
     String name,
     String namespace,
+    String pathWithNamespace,
     String httpUrlToRepo,
-    String defaultBranch
+    String sshUrlToRepo,
+    String defaultBranch,
+    String visibility,
+    boolean archived
 ) {
 
     public static GitLabProject from(GitLabProjectResponse response) {
@@ -14,9 +18,12 @@ public record GitLabProject(
             response.id(),
             response.name(),
             namespace,
+            response.pathWithNamespace(),
             response.httpUrlToRepo(),
-            response.defaultBranch() != null ? response.defaultBranch() : "main"
+            response.sshUrlToRepo(),
+            response.defaultBranch() != null ? response.defaultBranch() : "main",
+            response.visibility(),
+            response.archived()
         );
     }
 }
-

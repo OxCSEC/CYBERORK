@@ -1,116 +1,196 @@
-# CyberOrk Security Orchestration Platform
+# CyberOrk
 
-CyberOrk is a starter skeleton for a security orchestration platform built with Spring Boot and React. It pulls repositories from GitLab, triggers containerized security tools such as Semgrep, OWASP ZAP, and Trivy through Docker, and reports the results through a modern web interface.
+CyberOrk, GitLab'deki kaynak kod depolarini envantere alip Docker uzerinden guvenlik taramalari calistiran ve sonuclari tek panelde gosteren bir security orchestration uygulamasidir.
 
-## 1. Architecture Overview
+Bu repo su anda calisan bir full-stack uygulama icerir:
+
+- `backend/`: Spring Boot 3 + JPA + Flyway + Docker scanner runtime
+- `frontend/`: React 18 + Vite + TypeScript + Tailwind tabanli web arayuzu
+- `compose.yml`: PostgreSQL + backend + frontend stack'i
+- `runtime/`: repository checkout, artifact ve cache klasorleri icin host mount alani
+
+## Ozellikler
+
+- GitLab connection kaydetme ve baglanti testi
+- Aktif GitLab connection uzerinden repository envanteri senkronizasyonu
+- Asset bazli scan job baslatma
+- `SEMGREP`, `SYFT` ve `TRIVY` ile Docker tabanli tarama calistirma
+- Scan job, scan result, artifact, finding ve SBOM kayitlarini veritabaninda tutma
+- Vulnerability ve SBOM ekranlarinda normalize edilmis sonuclari listeleme
+- Kullanici girisi ve temel kullanici yonetimi
+- Dashboard ve health ozeti
+
+## Mevcut Mimari
 
 ### Backend
 
 - `Java 17`
-- `Spring Boot 3.x`
-- `Spring WebFlux WebClient` for GitLab API integration
-- `Spring Data JPA` for persistence
-- `docker-java` for scanner container orchestration
-- `PostgreSQL` in Docker Compose, `H2` fallback for lightweight local development
+- `Spring Boot 3.3.4`
+- `Spring WebFlux WebClient` ile GitLab API entegrasyonu
+- `Spring Data JPA`
+- `Flyway`
+- `PostgreSQL` veya lokal gelistirmede file-based `H2`
+- `docker-java` ile container scanner orchestration
+- `JGit` ile repository clone/fetch/checkout
+
+Ana backend modulleri:
+
+- `domain/integration`: GitLab connection kaydi, sifreleme, sync
+- `domain/asset`: asset envanteri
+- `domain/scan`: async scan job orkestrasyonu ve job detaylari
+- `domain/finding`: normalize edilmis bulgular
+- `domain/sbom`: SBOM kayitlari
+- `domain/user`: login ve kullanici yonetimi
+- `health`: servis saglik ozeti
+- `integration/scanner`: tool adapter'lari ve Docker runtime
+- `integration/repository`: repository workspace hazirlama
 
 ### Frontend
 
 - `React 18`
-- `Vite`
+- `Vite 5`
 - `TypeScript`
 - `react-router-dom`
 - `Tailwind CSS`
-- `shadcn/ui-style component structure` with reusable UI primitives
 
-## 2. Project Structure
+Baslica ekranlar:
+
+- `Login`
+- `Dashboard`
+- `Assets`
+- `Vulnerability`
+- `SBOM`
+- `Scan`
+- `Integration`
+- `Users`
+- `Settings`
+
+Not:
+
+- Frontend route guard var, ancak oturum JWT/cookie tabanli degil; kullanici bilgisi `localStorage` icinde tutuluyor.
+- `ZAP` enum seviyesinde tanimli olsa da mevcut kodda calisan bir ZAP adapter'i bulunmuyor. Pratikte aktif scan araclari `Semgrep`, `Syft` ve `Trivy`.
+
+## Dizin Yapisi
 
 ```text
 CyberOrk/
 ├── backend/
-│   ├── pom.xml
-│   └── src/main/
-│       ├── java/com/cyberork/securityorchestration/
-│       │   ├── config/
-│       │   ├── dashboard/
-│       │   ├── domain/
-│       │   │   ├── asset/
-│       │   │   └── scan/
-│       │   ├── integration/
-│       │   │   ├── gitlab/
-│       │   │   └── scanner/
-│       │   └── workflow/
-│       └── resources/
-└── frontend/
-    ├── package.json
-    ├── tailwind.config.ts
-    └── src/
-        ├── components/
-        │   ├── layout/
-        │   └── ui/
-        ├── lib/
-        ├── pages/
-        └── main.tsx
+├── frontend/
+├── runtime/
+│   └── workspaces/
+├── compose.yml
+├── .env.example
+└── README.md
 ```
 
-## 3. Backend Module Breakdown
+## Backend API Ozeti
 
-### Core domain
+Su anda uygulamada bulunan ana endpoint'ler:
 
-- `Asset`: GitLab repository or managed code asset
-- `ScanResult`: a single scanner execution result
+- `POST /api/auth/login`
+- `GET /api/auth/user/{id}`
+- `GET /api/auth/users`
+- `POST /api/auth/users`
+- `PUT /api/auth/users/{id}`
+- `DELETE /api/auth/users/{id}`
+- `GET /api/dashboard/summary`
+- `GET /api/health`
+- `GET /api/assets`
+- `POST /api/assets/sync`
+- `GET /api/findings`
+- `GET /api/sbom`
+- `GET /api/integrations/gitlab`
+- `POST /api/integrations/gitlab`
+- `POST /api/integrations/gitlab/test`
+- `GET /api/scan-jobs`
+- `GET /api/scan-jobs/{id}`
+- `GET /api/scan-jobs/{id}/results`
+- `GET /api/scan-jobs/{id}/findings`
+- `GET /api/scan-jobs/{id}/sbom`
+- `GET /api/scan-jobs/{id}/artifacts`
+- `GET /api/scan-jobs/{id}/progress`
+- `POST /api/scan-jobs`
 
-### Integration layer
+Eski `workflow` endpoint'i kod tabaninda duruyor, ancak yeni akisin merkezinde `scan-jobs` yapisi var.
 
-- `GitLabClient`: wraps GitLab REST calls through `WebClient`
-- `DockerScannerService`: triggers scanner containers with runtime parameters
+## Scan Akisi
 
-### API layer
+Uygulamanin guncel tarama akisi su sekilde calisir:
 
-- `AssetController`: asset listing and GitLab sync
-- `WorkflowController`: scan trigger endpoint
-- `DashboardController`: summary stats for UI
+1. Kullanici GitLab connection olusturur veya test eder.
+2. `POST /api/assets/sync` ile aktif GitLab connection altindaki projeler asset olarak kaydedilir.
+3. Scan ekranindan bir asset, branch ve arac listesi secilir.
+4. Backend bir `scan_job` kaydi acar ve isi async olarak kuyruga verir.
+5. Repository, `runtime/workspaces` altinda JGit ile clone/fetch edilir.
+6. Secilen araclar Docker container olarak calistirilir.
+7. Cikan artifact dosyalari `runtime/artifacts` altina yazilir.
+8. Normalize edilen bulgular `findings` ve `sbom` tablolarina aktarilir.
+9. Frontend scan detail, vulnerability ve sbom ekranlari bu verileri gosterir.
 
-## 4. Docker Compose Startup
+## Desteklenen Scanner'lar
 
-The fastest way to run the full stack is with Docker Compose.
+Varsayilan scanner konfigurasyonlari Flyway migration'lari ile gelir:
 
-### Prepare environment
+- `SEMGREP`
+- `SYFT`
+- `TRIVY`
 
-1. Copy `.env.example` to `.env`
-2. Update `GITLAB_BASE_URL` and `GITLAB_TOKEN`
-3. Make sure Docker daemon is running
+Beklenen ciktilar:
 
-### Run everything
+- `Semgrep`: JSON finding raporu
+- `Syft`: `CycloneDX JSON` SBOM
+- `Trivy`: JSON vulnerability raporu
+
+## Hizli Baslangic: Docker Compose
+
+En hizli calisma sekli compose stack'ini ayaga kaldirmaktir.
+
+### 1. Ortam degiskenlerini hazirla
+
+`.env.example` dosyasini `.env` olarak kopyalayin ve en az su degerleri guncelleyin:
+
+```env
+GITLAB_BASE_URL=https://gitlab.example.com/api/v4
+GITLAB_TOKEN=change-me
+```
+
+Onemli not:
+
+- GitLab connection'lari UI uzerinden de kaydedilebildigi icin `.env` sadece ilk/varsayilan konfigurasyon icin gerekir.
+- Token'lar backend tarafinda sifrelenerek saklanir.
+
+### 2. Stack'i baslat
 
 ```bash
 docker compose up --build
 ```
 
-Services:
+Servisler:
 
 - Frontend: `http://localhost:3000`
-- Backend API: `http://localhost:8080`
-- PostgreSQL: internal Compose network on `postgres:5432`
+- Backend: `http://localhost:8080`
+- PostgreSQL: compose network icinde `postgres:5432`
 
-The compose stack includes:
+Compose yapisi:
 
-- `frontend`: React app served by Nginx
+- `postgres`: uygulama veritabani
 - `backend`: Spring Boot API
-- `postgres`: application database
+- `frontend`: Nginx uzerinden servis edilen React uygulamasi
 
-The backend container mounts:
+Mount edilen yollar:
 
-- `/var/run/docker.sock` to trigger scanner containers from inside Spring Boot
-- `./runtime/workspaces` as the scanner workspace root
+- `/var/run/docker.sock` -> scanner container'larini backend icinden baslatmak icin
+- `./runtime:/tmp/cyberork` -> workspace, artifact, cache ve tmp klasorleri icin
 
-## 5. Local Startup Without Docker
+## Lokal Gelistirme
 
-### Prerequisites
+### Gereksinimler
 
-1. Install `Java 17+`
-2. Install `Node.js 20+`
-3. Install `Docker`
-4. Make sure Docker daemon is running
+- `Java 17+`
+- `Maven`
+- `Node.js 20+`
+- `npm`
+- `Docker`
 
 ### Backend
 
@@ -119,7 +199,12 @@ cd backend
 mvn spring-boot:run
 ```
 
-Backend runs on `http://localhost:8080`.
+Varsayilan lokal backend ayarlari:
+
+- URL: `http://localhost:8080`
+- DB: `jdbc:h2:file:./data/cyberork`
+- Flyway aktif
+- H2 console varsayilan olarak acik
 
 ### Frontend
 
@@ -129,86 +214,118 @@ npm install
 npm run dev
 ```
 
-Frontend runs on `http://localhost:5173`.
+Frontend varsayilan olarak `http://localhost:5173` adresinde calisir.
 
-## 6. Configuration
+Vite config nedeniyle `/api` istekleri lokalde backend'e proxy edilir.
 
-Update [application.yml](/home/ozzy/Documents/CyberOrk/backend/src/main/resources/application.yml) with your environment values:
+## Ortam Degiskenleri
 
-- `app.gitlab.base-url`
-- `app.gitlab.token`
-- `app.scanner.workspace-root`
-- `app.scanner.docker-host`
-
-Example:
+Backend tarafinda aktif kullanilan baslica degiskenler:
 
 ```yaml
-app:
-  gitlab:
-    base-url: https://gitlab.example.com/api/v4
-    token: ${GITLAB_TOKEN:change-me}
-  scanner:
-    workspace-root: /tmp/cyberork/workspaces
-    docker-host: unix:///var/run/docker.sock
+GITLAB_BASE_URL
+GITLAB_TOKEN
+DOCKER_HOST
+SCANNER_WORKSPACE_ROOT
+SCANNER_ARTIFACT_ROOT
+SCANNER_CACHE_ROOT
+SCANNER_TMP_ROOT
+SCANNER_TRIVY_CACHE_ROOT
+SCANNER_SEMGREP_CACHE_ROOT
+APP_CRYPTO_PASSWORD
+APP_CRYPTO_SALT
+SPRING_DATASOURCE_URL
+SPRING_DATASOURCE_DRIVER_CLASS_NAME
+SPRING_DATASOURCE_USERNAME
+SPRING_DATASOURCE_PASSWORD
+SPRING_FLYWAY_ENABLED
+SPRING_H2_CONSOLE_ENABLED
 ```
 
-## 7. Example Scan Flow
+Uretim benzeri kullanimda su iki degeri varsayilan halinde birakmayin:
 
-### Sync repositories from GitLab
+- `APP_CRYPTO_PASSWORD`
+- `APP_CRYPTO_SALT`
+
+## Demo Kullanici Bilgileri
+
+Uygulama ilk acilista varsayilan kullanicilari seed eder.
+
+Login ekrani icin hazir hesaplar:
+
+- `admin@cyberork.com / admin123`
+- `analyst@cyberork.com / analyst123`
+- `viewer@cyberork.com / viewer123`
+
+Users paneli icin ek ornek kayitlar:
+
+- `ayse.demir@cyberork.io / password123`
+- `mert.kaya@cyberork.io / password123`
+- `selin.yildiz@cyberork.io / password123`
+
+## Ornek Kullanim
+
+### GitLab connection olustur
+
+```bash
+curl -X POST http://localhost:8080/api/integrations/gitlab \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Primary GitLab",
+    "baseUrl": "https://gitlab.example.com/api/v4",
+    "token": "glpat-xxx",
+    "groupPath": "platform/security",
+    "enabled": true
+  }'
+```
+
+### Asset senkronize et
 
 ```bash
 curl -X POST http://localhost:8080/api/assets/sync
 ```
 
-### Trigger a SAST scan
+### Scan job baslat
 
 ```bash
-curl -X POST http://localhost:8080/api/workflows/scans \
+curl -X POST http://localhost:8080/api/scan-jobs \
   -H "Content-Type: application/json" \
   -d '{
     "assetId": 1,
-    "tool": "SEMGREP",
-    "image": "semgrep/semgrep:latest",
-    "arguments": ["semgrep", "scan", "--config", "auto", "/workspace"]
+    "branch": "main",
+    "tools": ["SEMGREP", "SYFT", "TRIVY"],
+    "requestedByUserId": "USER_ID"
   }'
 ```
 
-## 8. Docker Scanner Example
+### Scan job detayini gor
 
-The backend scanner implementation is in [DockerScannerService.java](/home/ozzy/Documents/CyberOrk/backend/src/main/java/com/cyberork/securityorchestration/integration/scanner/DockerScannerService.java). The core execution pattern is:
-
-```java
-CreateContainerResponse container = dockerClient.createContainerCmd("semgrep/semgrep:latest")
-    .withHostConfig(HostConfig.newHostConfig()
-        .withBinds(new Bind(localRepoPath, new Volume("/workspace")))
-        .withAutoRemove(true))
-    .withCmd("semgrep", "scan", "--config", "auto", "/workspace")
-    .exec();
-
-dockerClient.startContainerCmd(container.getId()).exec();
-Integer exitCode = dockerClient.waitContainerCmd(container.getId())
-    .start()
-    .awaitStatusCode();
+```bash
+curl http://localhost:8080/api/scan-jobs/1
 ```
 
-You can swap `image` and `cmd` per tool:
+## Veritabani ve Migration
 
-- `SEMGREP` for SAST
-- `owasp/zap2docker-stable` for DAST
-- `aquasec/trivy` for SCA and image scanning
+- Flyway migration dosyalari `backend/src/main/resources/db/migration` altindadir.
+- Hibernate `ddl-auto=validate` ile calisir.
+- Compose modunda PostgreSQL kullanilir.
+- Lokal hizli gelistirme icin file-based H2 fallback olarak kullanilir.
 
-## 9. Suggested Next Steps
+## Bilinen Sinirlar
 
-1. Add Flyway migrations and version your schema explicitly.
-2. Add GitLab webhook support for automatic scan triggers.
-3. Persist raw reports as JSON and parse findings into normalized tables.
-4. Add authentication with Spring Security and JWT/OAuth2.
-5. Introduce async execution with queue support such as Kafka or RabbitMQ.
-6. Add tool-specific adapters for Semgrep, ZAP, and Trivy output parsing.
+- Frontend authentication kalici ama sadece client-side session mantiginda calisiyor.
+- Rol bazli endpoint authorization henuz uygulanmamis.
+- `ZAP` icin tam scan adapter'i yok.
+- Dashboard ekraninin bir kismi halen mock veri gosteriyor.
+- Scanner container'larinin calismasi icin Docker daemon'a backend'in erisebilmesi gerekiyor.
 
-## 10. Clean Code Notes
+## Dogrulama
 
-- Domain objects are separated from integrations and web controllers.
-- Configuration is isolated under `config`.
-- DTOs are used for workflow requests and dashboard summaries.
-- The scanner contract is expressed through the `ScannerService` interface so implementations can evolve independently.
+Bu repo uzerinde README guncellenmeden once su kontroller calistirildi:
+
+```bash
+cd backend && mvn -q test
+cd frontend && npm run build
+```
+
+Her iki komut da basarili tamamlandi.

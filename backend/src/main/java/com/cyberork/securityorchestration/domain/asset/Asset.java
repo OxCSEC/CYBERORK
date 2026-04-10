@@ -7,9 +7,14 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.FetchType;
+
+import com.cyberork.securityorchestration.domain.integration.GitLabConnection;
 
 import java.time.OffsetDateTime;
 
@@ -21,7 +26,11 @@ public class Asset {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "external_id", unique = true)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "gitlab_connection_id")
+    private GitLabConnection gitLabConnection;
+
+    @Column(name = "external_id")
     private Long externalId;
 
     @Column(nullable = false)
@@ -33,8 +42,23 @@ public class Asset {
     @Column(name = "repository_url", nullable = false)
     private String repositoryUrl;
 
+    @Column(name = "path_with_namespace")
+    private String pathWithNamespace;
+
+    @Column(name = "ssh_url")
+    private String sshUrl;
+
     @Column(name = "default_branch", nullable = false)
     private String defaultBranch;
+
+    @Column
+    private String visibility;
+
+    @Column(nullable = false)
+    private boolean archived = false;
+
+    @Column(name = "last_commit_sha")
+    private String lastCommitSha;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -42,6 +66,9 @@ public class Asset {
 
     @Column(name = "last_synced_at")
     private OffsetDateTime lastSyncedAt;
+
+    @Column(name = "last_scanned_at")
+    private OffsetDateTime lastScannedAt;
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
@@ -63,6 +90,14 @@ public class Asset {
 
     public Long getId() {
         return id;
+    }
+
+    public GitLabConnection getGitLabConnection() {
+        return gitLabConnection;
+    }
+
+    public void setGitLabConnection(GitLabConnection gitLabConnection) {
+        this.gitLabConnection = gitLabConnection;
     }
 
     public Long getExternalId() {
@@ -97,12 +132,52 @@ public class Asset {
         this.repositoryUrl = repositoryUrl;
     }
 
+    public String getPathWithNamespace() {
+        return pathWithNamespace;
+    }
+
+    public void setPathWithNamespace(String pathWithNamespace) {
+        this.pathWithNamespace = pathWithNamespace;
+    }
+
+    public String getSshUrl() {
+        return sshUrl;
+    }
+
+    public void setSshUrl(String sshUrl) {
+        this.sshUrl = sshUrl;
+    }
+
     public String getDefaultBranch() {
         return defaultBranch;
     }
 
     public void setDefaultBranch(String defaultBranch) {
         this.defaultBranch = defaultBranch;
+    }
+
+    public String getVisibility() {
+        return visibility;
+    }
+
+    public void setVisibility(String visibility) {
+        this.visibility = visibility;
+    }
+
+    public boolean isArchived() {
+        return archived;
+    }
+
+    public void setArchived(boolean archived) {
+        this.archived = archived;
+    }
+
+    public String getLastCommitSha() {
+        return lastCommitSha;
+    }
+
+    public void setLastCommitSha(String lastCommitSha) {
+        this.lastCommitSha = lastCommitSha;
     }
 
     public AssetType getType() {
@@ -121,6 +196,14 @@ public class Asset {
         this.lastSyncedAt = lastSyncedAt;
     }
 
+    public OffsetDateTime getLastScannedAt() {
+        return lastScannedAt;
+    }
+
+    public void setLastScannedAt(OffsetDateTime lastScannedAt) {
+        this.lastScannedAt = lastScannedAt;
+    }
+
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
@@ -129,4 +212,3 @@ public class Asset {
         return updatedAt;
     }
 }
-

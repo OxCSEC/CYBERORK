@@ -29,6 +29,10 @@ public class ScanResult {
     @JoinColumn(name = "asset_id")
     private Asset asset;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "scan_job_id")
+    private ScanJob scanJob;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ScanTool tool;
@@ -53,6 +57,25 @@ public class ScanResult {
     @Column(name = "raw_log")
     private String rawLog;
 
+    @Column(name = "artifact_path")
+    private String artifactPath;
+
+    @Column(name = "report_format")
+    private String reportFormat;
+
+    @Column(name = "scanner_image")
+    private String scannerImage;
+
+    @Column(name = "scanner_version")
+    private String scannerVersion;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "normalization_status", nullable = false)
+    private NormalizationStatus normalizationStatus = NormalizationStatus.PENDING;
+
+    @Column(name = "normalization_error", length = 2000)
+    private String normalizationError;
+
     @PrePersist
     void onCreate() {
         this.startedAt = OffsetDateTime.now();
@@ -68,6 +91,14 @@ public class ScanResult {
 
     public void setAsset(Asset asset) {
         this.asset = asset;
+    }
+
+    public ScanJob getScanJob() {
+        return scanJob;
+    }
+
+    public void setScanJob(ScanJob scanJob) {
+        this.scanJob = scanJob;
     }
 
     public ScanTool getTool() {
@@ -121,5 +152,52 @@ public class ScanResult {
     public void setRawLog(String rawLog) {
         this.rawLog = rawLog;
     }
-}
 
+    public String getArtifactPath() {
+        return artifactPath;
+    }
+
+    public void setArtifactPath(String artifactPath) {
+        this.artifactPath = artifactPath;
+    }
+
+    public String getReportFormat() {
+        return reportFormat;
+    }
+
+    public void setReportFormat(String reportFormat) {
+        this.reportFormat = reportFormat;
+    }
+
+    public String getScannerImage() {
+        return scannerImage;
+    }
+
+    public void setScannerImage(String scannerImage) {
+        this.scannerImage = scannerImage;
+    }
+
+    public String getScannerVersion() {
+        return scannerVersion;
+    }
+
+    public void setScannerVersion(String scannerVersion) {
+        this.scannerVersion = scannerVersion;
+    }
+
+    public NormalizationStatus getNormalizationStatus() {
+        return normalizationStatus;
+    }
+
+    public void setNormalizationStatus(NormalizationStatus normalizationStatus) {
+        this.normalizationStatus = normalizationStatus;
+    }
+
+    public String getNormalizationError() {
+        return normalizationError;
+    }
+
+    public void setNormalizationError(String normalizationError) {
+        this.normalizationError = normalizationError;
+    }
+}

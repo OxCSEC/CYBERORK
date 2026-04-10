@@ -3,21 +3,23 @@ package com.cyberork.securityorchestration.workflow;
 import com.cyberork.securityorchestration.domain.asset.Asset;
 import com.cyberork.securityorchestration.domain.asset.AssetRepository;
 import com.cyberork.securityorchestration.domain.scan.ScanExecutionRequest;
-import com.cyberork.securityorchestration.domain.scan.ScanResult;
+import com.cyberork.securityorchestration.domain.scan.ScanJobResponse;
+import com.cyberork.securityorchestration.domain.scan.ScanJobService;
 import com.cyberork.securityorchestration.domain.scan.ScanResultResponse;
-import com.cyberork.securityorchestration.integration.scanner.ScannerService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class WorkflowService {
 
     private final AssetRepository assetRepository;
-    private final ScannerService scannerService;
+    private final ScanJobService scanJobService;
 
-    public WorkflowService(AssetRepository assetRepository, ScannerService scannerService) {
+    public WorkflowService(AssetRepository assetRepository, ScanJobService scanJobService) {
         this.assetRepository = assetRepository;
-        this.scannerService = scannerService;
+        this.scanJobService = scanJobService;
     }
 
     @Transactional
@@ -25,8 +27,33 @@ public class WorkflowService {
         Asset asset = assetRepository.findById(request.assetId())
             .orElseThrow(() -> new IllegalArgumentException("Asset not found: " + request.assetId()));
 
-        ScanResult result = scannerService.runScan(asset, request);
-        return ScanResultResponse.from(result);
+        ScanJobResponse jobResponse = scanJobService.startJob(
+            new com.cyberork.securityorchestration.domain.scan.StartScanJobRequest(
+                asset.getId(),
+                asset.getDefaultBranch(),
+                List.of(request.tool()),
+                null
+            )
+        );
+
+        return new ScanResultResponse(
+            null,
+            jobResponse.id(),
+            asset.getId(),
+            request.tool(),
+            jobResponse.status() == com.cyberork.securityorchestration.domain.scan.ScanJobStatus.COMPLETED
+                ? com.cyberork.securityorchestration.domain.scan.ScanStatus.COMPLETED
+                : com.cyberork.securityorchestration.domain.scan.ScanStatus.RUNNING,
+            null,
+            jobResponse.summary(),
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            jobResponse.startedAt(),
+            jobResponse.finishedAt()
+        );
     }
 }
-

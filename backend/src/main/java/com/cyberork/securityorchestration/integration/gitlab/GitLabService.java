@@ -13,11 +13,11 @@ public class GitLabService {
         this.gitLabClient = gitLabClient;
     }
 
-    public List<GitLabProject> fetchProjects() {
-        return gitLabClient.fetchProjects()
+    public List<GitLabProject> fetchProjects(String baseUrl, String token, String groupPath) {
+        return gitLabClient.fetchProjects(baseUrl, token, groupPath)
             .stream()
             .map(GitLabProject::from)
+            .filter(project -> !project.archived())
             .toList();
     }
 }
-
