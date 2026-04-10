@@ -1,3 +1,3 @@
-admin@cyberork.com	admin123	ADMIN	Aktif ✓
-analyst@cyberork.com	analyst123	ANALYST	Aktif ✓
-viewer@cyberork.com	viewer123	VIEWER	Aktif ✓
+admin@cyberork.com	admin123	ADMIN	Active ✓
+analyst@cyberork.com	analyst123	ANALYST	Active ✓
+viewer@cyberork.com	viewer123	VIEWER	Active ✓
