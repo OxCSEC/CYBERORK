@@ -2,12 +2,16 @@
 .vscode/
 *.iml
 .codex
+.cache/
 
 backend/target/
 backend/data/
 frontend/dist/
 frontend/node_modules/
 frontend/.vite/
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
 
 .env
 .env.local
