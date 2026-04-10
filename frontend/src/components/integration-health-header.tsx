@@ -105,8 +105,8 @@ export function IntegrationHealthHeader() {
           <p className="text-sm uppercase tracking-[0.3em] text-accent2">Integration Control</p>
           <h2 className="mt-3 text-2xl font-bold text-text sm:text-3xl">Security Scanner Integrations</h2>
           <p className="mt-3 text-sm leading-7 text-muted">
-            Healthcheck durumunu en ustte izleyebilir; SAST, DAST ve SCA araclarinin baglanti bilgilerini asagidan tanimlayip
-            `Sync` ile erisim dogrulamasini baslatabilirsin.
+            Monitor health status at the top of the page, configure connection details for SAST, DAST, and SCA tooling below, and use
+            `Sync` to validate access.
           </p>
         </div>
 

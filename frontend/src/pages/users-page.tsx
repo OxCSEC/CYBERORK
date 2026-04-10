@@ -246,8 +246,7 @@ export function UsersPage() {
           Users and Permission Management
         </h3>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-muted">
-          Uygulamayı kullanacak kullanıcıları bu panelden ekleyebilir, rol bazlı yetki ataması
-          yapabilir ve artık erişimi gerekmeyen kullanıcıları kaldırabilirsin.
+          Add platform users, assign role-based access, and remove accounts that no longer require access.
         </p>
       </Card>
 
@@ -333,7 +332,7 @@ export function UsersPage() {
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-lg font-semibold text-text">Authorized Users</p>
-            <p className="mt-2 text-sm text-muted">Kullanıcıları isim, e-mail ve rol bazında listele ve yönet.</p>
+            <p className="mt-2 text-sm text-muted">List and manage users by name, email, and role.</p>
           </div>
           <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto lg:items-center">
             <label className="relative block w-full lg:w-80">

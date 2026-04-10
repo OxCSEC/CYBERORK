@@ -1,5 +1,5 @@
 -- V1__initial_schema.sql
--- Asset tablosu
+-- Assets table
  
 CREATE TABLE assets (
     id             BIGSERIAL PRIMARY KEY,
@@ -14,7 +14,7 @@ CREATE TABLE assets (
     updated_at     TIMESTAMPTZ  NOT NULL
 );
  
--- Scan sonuçları tablosu
+-- Scan results table
  
 CREATE TABLE scan_results (
     id             BIGSERIAL PRIMARY KEY,
@@ -28,7 +28,7 @@ CREATE TABLE scan_results (
     raw_log        TEXT
 );
  
--- Index'ler
+-- Indexes
  
 CREATE INDEX idx_scan_results_asset_id ON scan_results(asset_id);
 CREATE INDEX idx_scan_results_status   ON scan_results(status);

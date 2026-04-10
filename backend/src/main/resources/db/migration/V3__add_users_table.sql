@@ -1,5 +1,5 @@
 -- V3__add_users_table.sql
--- Kullanici tablosu ve temel erisim index'leri
+-- Users table and core access indexes
 
 CREATE TABLE users (
     id         VARCHAR(36) PRIMARY KEY,

@@ -41,7 +41,7 @@ export function WorkflowPage() {
         </div>
 
         <div className="mt-8 rounded-[12px] border border-dashed border-[#2f4d74] bg-[#102033] p-5 text-sm text-muted">
-          POST `/api/workflows/scans` endpoint'ine secilen asset, image ve argumanlar gonderilerek yeni tarama baslatilir.
+          A new scan is started by sending the selected asset, image, and arguments to the `POST /api/workflows/scans` endpoint.
         </div>
 
         <Button className="mt-8 w-full sm:w-auto">Start Sample Scan</Button>

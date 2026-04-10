@@ -173,7 +173,7 @@ export function AssetsPage() {
             <p className="text-sm uppercase tracking-[0.3em] text-accent2">Application Inventory</p>
             <h3 className="mt-3 text-2xl font-bold text-text sm:text-3xl">Asset Registry</h3>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-muted">
-              Servislerini, namespace dagilimini, varsayilan branch bilgisini ve tarama hazirlik durumunu tek bir envanter ekraninda takip et.
+              Track your services, namespace distribution, default branch details, and scan readiness from a single inventory view.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -264,7 +264,7 @@ export function AssetsPage() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-lg font-semibold text-text">Registered Repositories</p>
-            <p className="mt-2 text-sm text-muted">Inventory tablosu repository metadatasi ve son tarama zamanini listeler.</p>
+            <p className="mt-2 text-sm text-muted">The inventory table lists repository metadata and the latest scan timestamp.</p>
           </div>
           <div className="text-sm text-muted">{assets.length} assets</div>
         </div>

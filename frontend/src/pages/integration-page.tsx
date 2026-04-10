@@ -100,7 +100,7 @@ export function IntegrationPage() {
               <p className="text-sm uppercase tracking-[0.3em] text-accent2">GitLab Intake</p>
               <h3 className="mt-3 text-2xl font-bold text-text sm:text-3xl">GitLab Connection</h3>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
-                Repo envanteri ve manuel tarama akışı için GitLab API bağlantısını buradan tanımlayabilirsin.
+                Define the GitLab API connection used for repository inventory and manual scan execution.
               </p>
             </div>
             <div className="rounded-full border border-line bg-shell/40 p-2">
@@ -183,14 +183,14 @@ export function IntegrationPage() {
         <Card>
           <p className="text-sm uppercase tracking-[0.3em] text-accent2">Registered Connections</p>
           <h3 className="mt-3 text-2xl font-bold text-text sm:text-3xl">Connection Inventory</h3>
-          <p className="mt-3 text-sm leading-7 text-muted">Frontend artık backend’de kayıtlı GitLab bağlantılarını ve son sync durumunu gösteriyor.</p>
+          <p className="mt-3 text-sm leading-7 text-muted">This view shows GitLab connections stored in the backend together with their latest synchronization status.</p>
 
           <div className="mt-8 space-y-4">
             {isLoading ? (
               <div className="rounded-[12px] border border-line bg-shell p-4 text-sm text-muted">Connections are loading...</div>
             ) : connections.length === 0 ? (
               <div className="rounded-[12px] border border-dashed border-line bg-shell p-4 text-sm text-muted">
-                Henüz kayıtlı bir GitLab connection yok.
+                No GitLab connection has been registered yet.
               </div>
             ) : (
               connections.map((connection) => (

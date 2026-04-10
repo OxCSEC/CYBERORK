@@ -32,8 +32,7 @@ export function SbomPage() {
         <p className="text-sm uppercase tracking-[0.3em] text-accent2">Software Inventory</p>
         <h3 className="mt-3 text-2xl font-bold text-text sm:text-3xl">SBOM Management</h3>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-muted">
-          Yazılım bileşen envanterlerini görüntüleyebilir, format bazında izleyebilir ve hangi asset için hangi SBOM çıktısının üretildiğini
-          takip edebilirsin.
+          Review software component inventories, track them by format, and see which SBOM output was generated for each asset.
         </p>
       </Card>
 
@@ -56,7 +55,7 @@ export function SbomPage() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-lg font-semibold text-text">SBOM Registry</p>
-            <p className="mt-2 text-sm text-muted">Asset bazında SBOM formatı, bileşen sayısı ve üretim durumu listelenir.</p>
+            <p className="mt-2 text-sm text-muted">SBOM format, component count, and generation status are listed per asset.</p>
           </div>
           <div className="text-sm text-muted">{documents.length} entries</div>
         </div>

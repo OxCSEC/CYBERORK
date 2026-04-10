@@ -1,5 +1,5 @@
 -- V2__add_findings_table.sql
--- Normalize edilmiş bulgular tablosu (ileride parse edici eklenince kullanılır)
+-- Normalized findings table (used once parser-based ingestion is enabled)
  
 CREATE TABLE findings (
     id             BIGSERIAL PRIMARY KEY,

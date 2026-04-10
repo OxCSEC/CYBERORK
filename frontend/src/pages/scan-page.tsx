@@ -247,7 +247,7 @@ export function ScanPage() {
         <p className="text-sm uppercase tracking-[0.3em] text-accent2">Scan Operations</p>
         <h3 className="mt-3 text-2xl font-bold text-text sm:text-3xl">Scan Control Center</h3>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-muted">
-          Repository sec, tarama araclarini belirle, kuyrugu izle ve tek bir operasyon ekranindan job detaylarini incele.
+          Select a repository, choose the scanning tools, monitor the queue, and inspect job details from a single operations view.
         </p>
       </Card>
 
